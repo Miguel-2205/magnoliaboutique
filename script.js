@@ -538,111 +538,146 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(capa);
 });
 
-// --- GUSANITO DE LUZ CON CABLE ENROSCADO Y LAMPARITAS ORIENTADAS AL BORDE ---
+// --- GUSANITO DE LUZ CON DISTANCIAS IRREGULARES Y LAMPARITAS HACIA ADENTRO ---
 document.addEventListener("DOMContentLoaded", () => {
     const esCelular = window.innerWidth <= 768;
-    const duracionCiclo = 4.2;
+    const duracionCiclo = 4;
 
     const colores = [
-        { fill: "#3498db", glow: "rgba(52, 152, 219, 0.9)" },
-        { fill: "#e74c3c", glow: "rgba(231, 76, 60, 0.9)" },
-        { fill: "#f39c12", glow: "rgba(243, 156, 18, 0.9)" },
-        { fill: "#2ecc71", glow: "rgba(46, 204, 113, 0.9)" },
-        { fill: "#f1c40f", glow: "rgba(241, 196, 15, 0.92)" },
-        { fill: "#9b59b6", glow: "rgba(155, 89, 182, 0.92)" }
+        { fill: "#3498db", halo: "#74b9ff" },
+        { fill: "#e74c3c", halo: "#ff7675" },
+        { fill: "#f39c12", halo: "#fdcb6e" },
+        { fill: "#2ecc71", halo: "#55efc4" },
+        { fill: "#f1c40f", halo: "#ffeaa7" },
+        { fill: "#9b59b6", halo: "#a29bfe" }
     ];
 
-    // Total de lamparitas para mantener el recorrido continuo del gusanito
-    const cantHoriz = esCelular ? 8 : 16;
-    const cantVert = esCelular ? 7 : 10;
-    const totalLuces = cantHoriz * 2 + (esCelular ? 0 : cantVert * 2);
+    function generarPosicionesIrregulares(inicio, fin, cantidadMin, cantidadMax) {
+        const total = fin - inicio;
+        const cantidad = esCelular ? cantidadMin : cantidadMax;
+        const pasoBase = total / cantidad;
+        const posiciones = [];
+        let actual = inicio + pasoBase * (0.35 + Math.random() * 0.45);
+
+        while (actual < fin - pasoBase * 0.25 && posiciones.length < cantidad + 4) {
+            posiciones.push(actual);
+            // Distancia variable entre lamparitas (más juntas o más separadas al azar)
+            const factorAzar = 0.55 + Math.random() * 1.15;
+            actual += pasoBase * factorAzar;
+        }
+        return posiciones;
+    }
+
+    const posSup = generarPosicionesIrregulares(30, 970, 7, 15);
+    const posInf = generarPosicionesIrregulares(30, 970, 7, 15).reverse();
+    const posIzq = generarPosicionesIrregulares(24, 576, 6, 11);
+    const posDer = generarPosicionesIrregulares(24, 576, 6, 11);
+
+    const totalLuces = posSup.length + posInf.length + (esCelular ? 0 : posIzq.length + posDer.length);
     let indiceGlobal = 0;
 
     function delayGusanito() {
-        const d = -((indiceGlobal / totalLuces) * duracionCiclo).toFixed(2);
+        const d = -((indiceGlobal / Math.max(totalLuces, 1)) * duracionCiclo).toFixed(2);
         indiceGlobal++;
         return `${d}s`;
     }
 
-    // 1. Tira superior (cable ondulado y lamparitas colgando)
+    function crearLamparitaSvg(x, y, rotacion, tono, delay) {
+        return `
+            <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rotacion.toFixed(1)})">
+                <circle class="lamparita-halo" style="animation-delay:${delay};" cx="0" cy="11" r="8.5" fill="${tono.halo}" />
+                <g class="lamparita-bulbo" style="animation-delay:${delay};">
+                    <rect x="-2.5" y="0" width="5" height="4.2" rx="1" fill="#2b2b2b" />
+                    <path d="M -2.6 4.2 C -4.6 9.5, -3 16, 0 16 C 3 16, 4.6 9.5, 2.6 4.2 Z" fill="${tono.fill}" stroke="#1f1f1f" stroke-width="1.1" />
+                </g>
+            </g>
+        `;
+    }
+
+    // 1. Tira superior (lamparitas colgando hacia abajo con cable ondulado)
     const sup = document.createElement("div");
     sup.className = "tira-gusanito-borde tira-gusanito-horizontal tira-gusanito-superior";
     sup.setAttribute("aria-hidden", "true");
 
-    let cableSup = "M 10 8";
+    let cableSup = `M 12 8`;
     let lucesSup = "";
-    for (let i = 0; i < cantHoriz; i++) {
-        const x = 35 + (i * (930 / (cantHoriz - 1)));
-        const y = 8 + Math.sin(i * 1.4) * 3.5;
-        cableSup += ` Q ${(x - 25).toFixed(1)} ${(y + (i % 2 === 0 ? 5 : -5)).toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+    let prevXSup = 12;
+    let prevYSup = 8;
 
-        const c = colores[i % colores.length];
-        const rot = (i % 2 === 0 ? -16 : 16) + Math.sin(i * 2.1) * 8;
-        lucesSup += `
-            <g class="lamparita-svg" style="animation-delay:${delayGusanito()}; --glow-svg:${c.glow};" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
-                <rect x="-2.4" y="0" width="4.8" height="4" rx="1" fill="#2c2c2c" />
-                <path d="M -2.5 4 C -4.2 9, -2.8 15, 0 15 C 2.8 15, 4.2 9, 2.5 4 Z" fill="${c.fill}" stroke="#222" stroke-width="1" />
-            </g>
-        `;
-    }
-    sup.innerHTML = `<svg viewBox="0 0 1000 28" preserveAspectRatio="none" fill="none"><path d="${cableSup}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesSup}</svg>`;
+    posSup.forEach((x, i) => {
+        const y = 8 + Math.sin(i * 1.7 + Math.random() * 0.6) * 4;
+        const ctrlX = ((prevXSup + x) / 2).toFixed(1);
+        const ctrlY = (y + (i % 2 === 0 ? 5 : -5)).toFixed(1);
+        cableSup += ` Q ${ctrlX} ${ctrlY}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+        prevXSup = x;
+        prevYSup = y;
+
+        const tono = colores[i % colores.length];
+        const rot = (i % 2 === 0 ? -18 : 18) + (Math.random() - 0.5) * 14;
+        lucesSup += crearLamparitaSvg(x, y, rot, tono, delayGusanito());
+    });
+    cableSup += ` L 988 ${prevYSup.toFixed(1)}`;
+    sup.innerHTML = `<svg viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none"><path d="${cableSup}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesSup}</svg>`;
     document.body.appendChild(sup);
 
-    // 2. Tiras laterales (izquierda y derecha) orientadas hacia el borde exterior con cable enroscado
+    // 2. Laterales: en izquierda apuntan hacia adentro (+90deg), en derecha apuntan hacia adentro (-90deg)
     if (!esCelular) {
-        ["izquierda", "derecha"].forEach((lado) => {
+        [
+            { lado: "izquierda", posiciones: posIzq, xBase: 10, rotBase: 90, offsetColor: 0 },
+            { lado: "derecha", posiciones: posDer, xBase: 24, rotBase: -90, offsetColor: 2 }
+        ].forEach((cfg) => {
             const lat = document.createElement("div");
-            lat.className = `tira-gusanito-borde tira-gusanito-lateral tira-gusanito-${lado}`;
+            lat.className = `tira-gusanito-borde tira-gusanito-lateral tira-gusanito-${cfg.lado}`;
             lat.setAttribute("aria-hidden", "true");
 
-            // En la izquierda apuntan hacia la izquierda (-90deg / hacia afuera); en la derecha hacia la derecha (+90deg / hacia afuera)
-            const baseRot = lado === "izquierda" ? 90 : -90;
-            const xBase = lado === "izquierda" ? 18 : 12;
-
-            let cableLat = `M ${xBase} 12`;
+            let cableLat = `M ${cfg.xBase} 12`;
             let lucesLat = "";
+            let prevX = cfg.xBase;
+            let prevY = 12;
 
-            for (let i = 0; i < cantVert; i++) {
-                const y = 28 + (i * (540 / (cantVert - 1)));
-                const ondaX = xBase + Math.sin(i * 1.5) * 4.5;
-                cableLat += ` Q ${(xBase + (i % 2 === 0 ? 6 : -6)).toFixed(1)} ${(y - 18).toFixed(1)}, ${ondaX.toFixed(1)} ${y.toFixed(1)}`;
+            cfg.posiciones.forEach((y, i) => {
+                const x = cfg.xBase + Math.sin(i * 1.6) * 4;
+                const ctrlX = (x + (i % 2 === 0 ? 5 : -5)).toFixed(1);
+                const ctrlY = ((prevY + y) / 2).toFixed(1);
+                cableLat += ` Q ${ctrlX} ${ctrlY}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+                prevX = x;
+                prevY = y;
 
-                const c = colores[(i + (lado === "derecha" ? 2 : 0)) % colores.length];
-                const rot = baseRot + (i % 2 === 0 ? -14 : 14);
-                lucesLat += `
-                    <g class="lamparita-svg" style="animation-delay:${delayGusanito()}; --glow-svg:${c.glow};" transform="translate(${ondaX.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
-                        <rect x="-2.4" y="0" width="4.8" height="4" rx="1" fill="#2c2c2c" />
-                        <path d="M -2.5 4 C -4.2 9, -2.8 15, 0 15 C 2.8 15, 4.2 9, 2.5 4 Z" fill="${c.fill}" stroke="#222" stroke-width="1" />
-                    </g>
-                `;
-            }
+                const tono = colores[(i + cfg.offsetColor) % colores.length];
+                // Rotación hacia adentro de la pantalla + leve giro enroscado
+                const rot = cfg.rotBase + (i % 2 === 0 ? -16 : 16) + (Math.random() - 0.5) * 12;
+                lucesLat += crearLamparitaSvg(x, y, rot, tono, delayGusanito());
+            });
+            cableLat += ` L ${prevX.toFixed(1)} 588`;
 
-            lat.innerHTML = `<svg viewBox="0 0 30 600" preserveAspectRatio="none" fill="none"><path d="${cableLat}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesLat}</svg>`;
+            lat.innerHTML = `<svg viewBox="0 0 34 600" preserveAspectRatio="none" fill="none"><path d="${cableLat}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesLat}</svg>`;
             document.body.appendChild(lat);
         });
     }
 
-    // 3. Tira inferior (evitando carrito y WhatsApp)
+    // 3. Tira inferior (lamparitas apuntando hacia arriba/adentro)
     const inf = document.createElement("div");
     inf.className = "tira-gusanito-borde tira-gusanito-horizontal tira-gusanito-inferior";
     inf.setAttribute("aria-hidden", "true");
 
-    let cableInf = "M 10 20";
+    let cableInf = `M 988 22`;
     let lucesInf = "";
-    for (let i = 0; i < cantHoriz; i++) {
-        const x = 35 + (i * (930 / (cantHoriz - 1)));
-        const y = 20 + Math.sin(i * 1.4) * 3.5;
-        cableInf += ` Q ${(x - 25).toFixed(1)} ${(y + (i % 2 === 0 ? -4 : 4)).toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+    let prevXInf = 988;
+    let prevYInf = 22;
 
-        const c = colores[(i + 3) % colores.length];
-        const rot = 180 + (i % 2 === 0 ? -14 : 14);
-        lucesInf += `
-            <g class="lamparita-svg" style="animation-delay:${delayGusanito()}; --glow-svg:${c.glow};" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
-                <rect x="-2.4" y="0" width="4.8" height="4" rx="1" fill="#2c2c2c" />
-                <path d="M -2.5 4 C -4.2 9, -2.8 15, 0 15 C 2.8 15, 4.2 9, 2.5 4 Z" fill="${c.fill}" stroke="#222" stroke-width="1" />
-            </g>
-        `;
-    }
-    inf.innerHTML = `<svg viewBox="0 0 1000 28" preserveAspectRatio="none" fill="none"><path d="${cableInf}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesInf}</svg>`;
+    posInf.forEach((x, i) => {
+        const y = 22 + Math.sin(i * 1.7) * 4;
+        const ctrlX = ((prevXInf + x) / 2).toFixed(1);
+        const ctrlY = (y + (i % 2 === 0 ? -5 : 5)).toFixed(1);
+        cableInf += ` Q ${ctrlX} ${ctrlY}, ${x.toFixed(1)} ${y.toFixed(1)}`;
+        prevXInf = x;
+        prevYInf = y;
+
+        const tono = colores[(i + 3) % colores.length];
+        const rot = 180 + (i % 2 === 0 ? -18 : 18) + (Math.random() - 0.5) * 12;
+        lucesInf += crearLamparitaSvg(x, y, rot, tono, delayGusanito());
+    });
+    cableInf += ` L 12 ${prevYInf.toFixed(1)}`;
+    inf.innerHTML = `<svg viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none"><path d="${cableInf}" stroke="#262626" stroke-width="1.8" stroke-linecap="round" />${lucesInf}</svg>`;
     document.body.appendChild(inf);
 });
