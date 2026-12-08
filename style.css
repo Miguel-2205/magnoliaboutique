@@ -957,3 +957,74 @@ body {
         transform: scale(1.08);
     }
 }
+
+/* --- GUIRNALDAS EN LATERALES Y BORDE INFERIOR (AL MARGEN) --- */
+.guirnalda-margen {
+    position: fixed;
+    pointer-events: none;
+    z-index: 940; /* Debajo del header (1000), carrito (999) y lightbox (99999) */
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.guirnalda-lateral {
+    top: 70px;
+    bottom: 70px;
+    width: 18px;
+    flex-direction: column;
+}
+
+.guirnalda-izquierda {
+    left: 4px;
+}
+
+.guirnalda-derecha {
+    right: 4px;
+}
+
+.guirnalda-inferior {
+    left: 85px;
+    right: 85px;
+    bottom: 4px;
+    height: 18px;
+    flex-direction: row;
+}
+
+.adorno-guirnalda {
+    font-size: 13px;
+    line-height: 1;
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.25));
+    animation: balanceoSuave 3.2s ease-in-out infinite alternate;
+}
+
+.adorno-guirnalda:nth-child(even) {
+    animation-delay: 1.1s;
+}
+
+@keyframes balanceoSuave {
+    0% {
+        transform: rotate(-8deg) scale(0.95);
+    }
+    100% {
+        transform: rotate(8deg) scale(1.05);
+    }
+}
+
+/* En celulares evitamos bordes laterales para no restar ancho útil al catálogo */
+@media (max-width: 768px) {
+    .guirnalda-lateral {
+        display: none;
+    }
+
+    .guirnalda-inferior {
+        left: 78px;
+        right: 88px;
+        bottom: 6px;
+    }
+
+    .adorno-guirnalda {
+        font-size: 11px;
+    }
+}
