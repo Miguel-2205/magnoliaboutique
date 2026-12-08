@@ -560,31 +560,80 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(tiraLuces);
 });
 
-// --- GUIRNALDAS EN LATERALES Y MARGEN INFERIOR ---
+// --- GUIRNALDAS SUTILES EN MARGEN INFERIOR Y LATERALES (SVG) ---
 document.addEventListener("DOMContentLoaded", () => {
     const esCelular = window.innerWidth <= 768;
-    const simbolosGuirnalda = ["✦", "❄", "✧", "•"];
 
-    function crearGuirnalda(clasesExtra, cantidad) {
-        const contenedor = document.createElement("div");
-        contenedor.className = `guirnalda-margen ${clasesExtra}`;
-        contenedor.setAttribute("aria-hidden", "true");
+    function crearGuirnaldaHorizontal() {
+        const wrap = document.createElement("div");
+        wrap.className = "guirnalda-borde guirnalda-borde-inferior";
+        wrap.setAttribute("aria-hidden", "true");
 
-        for (let i = 0; i < cantidad; i++) {
-            const adorno = document.createElement("span");
-            adorno.className = "adorno-guirnalda";
-            adorno.textContent = simbolosGuirnalda[i % simbolosGuirnalda.length];
-            adorno.style.animationDelay = `${(i % 5) * 0.35}s`;
-            contenedor.appendChild(adorno);
+        let hojasYBayas = "";
+        const pasos = esCelular ? 7 : 15;
+
+        for (let i = 0; i <= pasos; i++) {
+            const x = 40 + (i * (920 / pasos));
+            const y = 17 + Math.sin(i * 0.9) * 4;
+            const rot = (i % 2 === 0 ? -26 : 26);
+
+            hojasYBayas += `
+                <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot})">
+                    <ellipse cx="0" cy="-5" rx="7" ry="2.8" fill="#2f6b3c" />
+                    <ellipse cx="0" cy="5" rx="7" ry="2.8" fill="#3d824b" />
+                    <circle cx="5" cy="-2" r="2.2" fill="#c0392b" />
+                    ${i % 3 === 0 ? `<circle cx="-4" cy="2" r="2.4" fill="#d4af37" />` : ""}
+                </g>
+            `;
         }
 
-        document.body.appendChild(contenedor);
+        wrap.innerHTML = `
+            <svg viewBox="0 0 1000 34" preserveAspectRatio="none" fill="none">
+                <path d="M20 17 Q 260 25, 500 17 T 980 17" stroke="#234e2c" stroke-width="2" stroke-linecap="round" />
+                ${hojasYBayas}
+            </svg>
+        `;
+
+        document.body.appendChild(wrap);
+    }
+
+    function crearGuirnaldaVertical(ladoClase) {
+        const wrap = document.createElement("div");
+        wrap.className = `guirnalda-borde guirnalda-borde-lateral ${ladoClase}`;
+        wrap.setAttribute("aria-hidden", "true");
+
+        let ramas = "";
+        const pasos = 9;
+
+        for (let i = 0; i <= pasos; i++) {
+            const y = 30 + (i * (480 / pasos));
+            const x = 12 + Math.sin(i * 0.85) * 3;
+            const rot = (i % 2 === 0 ? -20 : 20);
+
+            ramas += `
+                <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot})">
+                    <ellipse cx="-4" cy="0" rx="6" ry="2.4" fill="#2f6b3c" />
+                    <ellipse cx="4" cy="0" rx="6" ry="2.4" fill="#3d824b" />
+                    <circle cx="0" cy="4" r="2" fill="#c0392b" />
+                    ${i % 4 === 0 ? `<circle cx="0" cy="-4" r="2.1" fill="#d4af37" />` : ""}
+                </g>
+            `;
+        }
+
+        wrap.innerHTML = `
+            <svg viewBox="0 0 24 540" preserveAspectRatio="none" fill="none">
+                <path d="M12 15 Q 16 140, 12 270 T 12 525" stroke="#234e2c" stroke-width="1.8" stroke-linecap="round" />
+                ${ramas}
+            </svg>
+        `;
+
+        document.body.appendChild(wrap);
     }
 
     if (!esCelular) {
-        crearGuirnalda("guirnalda-lateral guirnalda-izquierda", 8);
-        crearGuirnalda("guirnalda-lateral guirnalda-derecha", 8);
+        crearGuirnaldaVertical("guirnalda-borde-izquierda");
+        crearGuirnaldaVertical("guirnalda-borde-derecha");
     }
 
-    crearGuirnalda("guirnalda-inferior", esCelular ? 6 : 14);
+    crearGuirnaldaHorizontal();
 });
