@@ -559,3 +559,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.body.appendChild(tiraLuces);
 });
+
+// --- GUIRNALDAS EN LATERALES Y MARGEN INFERIOR ---
+document.addEventListener("DOMContentLoaded", () => {
+    const esCelular = window.innerWidth <= 768;
+    const simbolosGuirnalda = ["✦", "❄", "✧", "•"];
+
+    function crearGuirnalda(clasesExtra, cantidad) {
+        const contenedor = document.createElement("div");
+        contenedor.className = `guirnalda-margen ${clasesExtra}`;
+        contenedor.setAttribute("aria-hidden", "true");
+
+        for (let i = 0; i < cantidad; i++) {
+            const adorno = document.createElement("span");
+            adorno.className = "adorno-guirnalda";
+            adorno.textContent = simbolosGuirnalda[i % simbolosGuirnalda.length];
+            adorno.style.animationDelay = `${(i % 5) * 0.35}s`;
+            contenedor.appendChild(adorno);
+        }
+
+        document.body.appendChild(contenedor);
+    }
+
+    if (!esCelular) {
+        crearGuirnalda("guirnalda-lateral guirnalda-izquierda", 8);
+        crearGuirnalda("guirnalda-lateral guirnalda-derecha", 8);
+    }
+
+    crearGuirnalda("guirnalda-inferior", esCelular ? 6 : 14);
+});
