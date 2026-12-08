@@ -537,3 +537,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.body.appendChild(capa);
 });
+
+// --- GUIRNALDA DE LUCES NAVIDEÑAS ---
+document.addEventListener("DOMContentLoaded", () => {
+    const tiraLuces = document.createElement("div");
+    tiraLuces.className = "luces-navidad";
+    tiraLuces.setAttribute("aria-hidden", "true");
+
+    const esCelular = window.innerWidth <= 768;
+    const cantidadLuces = esCelular ? 14 : 28;
+    const colores = ["luz-roja", "luz-dorada", "luz-verde", "luz-blanca"];
+
+    for (let i = 0; i < cantidadLuces; i++) {
+        const foco = document.createElement("span");
+        const claseColor = colores[i % colores.length];
+        foco.className = `luz-foco ${claseColor}`;
+        // Desfase para que titilen alternadas y no todas juntas
+        foco.style.animationDelay = `${(i % 4) * 0.4}s`;
+        tiraLuces.appendChild(foco);
+    }
+
+    document.body.appendChild(tiraLuces);
+});
