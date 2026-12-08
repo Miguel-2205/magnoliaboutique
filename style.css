@@ -847,3 +847,49 @@ body {
         font-size: 0.9rem;
     }
 }
+
+/* --- EFECTO DE NIEVE SUAVE NAVIDEÑA --- */
+.nieve-capa {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 950; /* Por encima del contenido, pero debajo del lightbox */
+}
+
+.copo-nieve {
+    position: absolute;
+    top: -12px;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    user-select: none;
+    pointer-events: none;
+    animation-name: caerCopo;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes caerCopo {
+    0% {
+        transform: translate3d(0, -10px, 0);
+        opacity: 0;
+    }
+    12% {
+        opacity: var(--opacidad-copo, 0.8);
+    }
+    88% {
+        opacity: var(--opacidad-copo, 0.8);
+    }
+    100% {
+        transform: translate3d(var(--desvio-x, 30px), 105vh, 0);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nieve-capa {
+        display: none;
+    }
+}
