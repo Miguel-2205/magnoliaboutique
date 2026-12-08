@@ -500,3 +500,40 @@ function filtrarPorBusqueda(textoBusqueda) {
         seccionColeccion.scrollIntoView({ behavior: 'smooth' });
     }
 }
+
+// --- EFECTO DE NIEVE SUAVE NAVIDEÑA ---
+document.addEventListener("DOMContentLoaded", () => {
+    const capa = document.createElement("div");
+    capa.className = "nieve-capa";
+    capa.setAttribute("aria-hidden", "true");
+
+    const esCelular = window.innerWidth <= 768;
+    const cantidadCopos = esCelular ? 16 : 30;
+    const simbolos = ["•", "❄"];
+
+    for (let i = 0; i < cantidadCopos; i++) {
+        const copo = document.createElement("span");
+        copo.className = "copo-nieve";
+        copo.textContent = simbolos[i % 2 === 0 ? 0 : 1];
+
+        const tamano = esCelular
+            ? (9 + Math.random() * 6).toFixed(1)
+            : (11 + Math.random() * 9).toFixed(1);
+        const izquierda = (Math.random() * 100).toFixed(2);
+        const duracion = (9 + Math.random() * 9).toFixed(1);
+        const retraso = (-Math.random() * 12).toFixed(1);
+        const opacidad = (0.35 + Math.random() * 0.45).toFixed(2);
+        const desvioX = ((Math.random() - 0.5) * 70).toFixed(0) + "px";
+
+        copo.style.left = `${izquierda}%`;
+        copo.style.fontSize = `${tamano}px`;
+        copo.style.animationDuration = `${duracion}s`;
+        copo.style.animationDelay = `${retraso}s`;
+        copo.style.setProperty("--opacidad-copo", opacidad);
+        copo.style.setProperty("--desvio-x", desvioX);
+
+        capa.appendChild(copo);
+    }
+
+    document.body.appendChild(capa);
+});
