@@ -893,75 +893,80 @@ body {
         display: none;
     }
 }
-
-/* --- CONTORNO DE LUCES TIPO GUSANITO AL MARGEN --- */
-.contorno-luces-gusanito {
+/* --- GUSANITO DE LUZ CON LAMPARITAS DE COLORES AL MARGEN --- */
+.lamparita-gusanito {
     position: fixed;
-    inset: 4px;
+    width: 12px;
+    height: 20px;
     pointer-events: none;
     z-index: 1001;
-}
-
-.foco-gusanito {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    pointer-events: none;
-    background-color: #fff3b0;
-    opacity: 0.14;
-    transform: scale(0.8);
-    box-shadow: none;
-    animation-name: pulsoGusanitoLuz;
-    animation-duration: 3.6s;
+    opacity: 0.28;
+    transform: scale(0.92);
+    filter: saturate(0.45) brightness(0.8);
+    animation-name: pulsoLamparitaGusanito;
+    animation-duration: 4.2s;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
 }
 
-.foco-gusanito.g-rojo {
-    --color-luz: #ff595e;
-    --glow-luz: rgba(255, 89, 94, 0.85);
+.lamparita-gusanito.lamparita-v {
+    width: 20px;
+    height: 12px;
 }
 
-.foco-gusanito.g-dorado {
-    --color-luz: #ffca3a;
-    --glow-luz: rgba(255, 202, 58, 0.85);
+.lamparita-gusanito svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
 }
 
-.foco-gusanito.g-verde {
-    --color-luz: #52b788;
-    --glow-luz: rgba(82, 183, 136, 0.85);
+.lamparita-gusanito.l-rojo {
+    --glow-lamparita: rgba(231, 76, 60, 0.9);
 }
 
-.foco-gusanito.g-blanco {
-    --color-luz: #fff8dc;
-    --glow-luz: rgba(255, 248, 220, 0.9);
+.lamparita-gusanito.l-naranja {
+    --glow-lamparita: rgba(243, 156, 18, 0.9);
 }
 
-@keyframes pulsoGusanitoLuz {
-    0%, 72%, 100% {
-        background-color: #7a6a58;
-        opacity: 0.16;
-        transform: scale(0.8);
-        box-shadow: none;
+.lamparita-gusanito.l-amarillo {
+    --glow-lamparita: rgba(241, 196, 15, 0.92);
+}
+
+.lamparita-gusanito.l-verde {
+    --glow-lamparita: rgba(46, 204, 113, 0.9);
+}
+
+.lamparita-gusanito.l-celeste {
+    --glow-lamparita: rgba(52, 152, 219, 0.92);
+}
+
+.lamparita-gusanito.l-violeta {
+    --glow-lamparita: rgba(155, 89, 182, 0.92);
+}
+
+@keyframes pulsoLamparitaGusanito {
+    0%, 70%, 100% {
+        opacity: 0.25;
+        transform: scale(0.9);
+        filter: saturate(0.35) brightness(0.75) drop-shadow(none);
     }
-    82% {
-        background-color: var(--color-luz, #ffca3a);
+    80% {
         opacity: 1;
-        transform: scale(1.35);
-        box-shadow: 0 0 10px 3px var(--glow-luz, rgba(255, 202, 58, 0.85));
+        transform: scale(1.22);
+        filter: saturate(1.25) brightness(1.15) drop-shadow(0 0 7px var(--glow-lamparita, rgba(241, 196, 15, 0.9)));
     }
-    92% {
-        background-color: var(--color-luz, #ffca3a);
-        opacity: 0.55;
-        transform: scale(1.05);
-        box-shadow: 0 0 5px 1px var(--glow-luz, rgba(255, 202, 58, 0.5));
+    90% {
+        opacity: 0.65;
+        transform: scale(1.04);
+        filter: saturate(1.05) brightness(1) drop-shadow(0 0 3px var(--glow-lamparita, rgba(241, 196, 15, 0.5)));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .foco-gusanito {
+    .lamparita-gusanito {
         animation: none;
-        opacity: 0.45;
+        opacity: 0.75;
+        filter: none;
     }
 }
