@@ -538,52 +538,101 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(capa);
 });
 
-// --- RECORRIDO TIPO GUSANITO DE LUZ PRENDIDA Y APAGADA POR EL CONTORNO ---
+// --- RECORRIDO TIPO GUSANITO CON LAMPARITAS DE COLORES POR EL CONTORNO ---
 document.addEventListener("DOMContentLoaded", () => {
     const esCelular = window.innerWidth <= 768;
-    const colores = ["g-dorado", "g-rojo", "g-blanco", "g-verde"];
-    const duracionCiclo = 3.6;
+    const duracionCiclo = 4.2;
+
+    const paleta = [
+        { clase: "l-celeste", color: "#3498db" },
+        { clase: "l-rojo", color: "#e74c3c" },
+        { clase: "l-naranja", color: "#f39c12" },
+        { clase: "l-verde", color: "#2ecc71" },
+        { clase: "l-amarillo", color: "#f1c40f" },
+        { clase: "l-violeta", color: "#9b59b6" }
+    ];
 
     const puntos = [];
-    const pasosHorizontales = esCelular ? 8 : 18;
-    const pasosVerticales = esCelular ? 7 : 11;
+    const pasosHorizontales = esCelular ? 7 : 15;
+    const pasosVerticales = esCelular ? 6 : 9;
 
-    // 1. Borde superior (de izquierda a derecha)
+    // 1. Borde superior (lamparitas colgando hacia abajo)
     for (let i = 0; i <= pasosHorizontales; i++) {
-        const pct = 3 + (i / pasosHorizontales) * 94;
-        puntos.push({ left: `${pct.toFixed(2)}%`, top: "3px" });
+        const pct = 4 + (i / pasosHorizontales) * 92;
+        const rot = i % 2 === 0 ? -12 : 12;
+        puntos.push({
+            left: `${pct.toFixed(2)}%`,
+            top: "2px",
+            vertical: false,
+            rot: rot
+        });
     }
 
-    // 2. Borde derecho (de arriba hacia abajo)
+    // 2. Borde derecho (lamparitas apuntando hacia adentro)
     for (let i = 1; i <= pasosVerticales; i++) {
-        const pct = 4 + (i / pasosVerticales) * 90;
-        puntos.push({ left: "calc(100% - 11px)", top: `${pct.toFixed(2)}vh` });
+        const pct = 6 + (i / pasosVerticales) * 84;
+        const rot = i % 2 === 0 ? -10 : 10;
+        puntos.push({
+            left: "calc(100% - 22px)",
+            top: `${pct.toFixed(2)}vh`,
+            vertical: true,
+            rot: rot
+        });
     }
 
-    // 3. Borde inferior (de derecha a izquierda, dejando margen para carrito y WhatsApp)
-    for (let i = 0; i <= pasosHorizontales; i++) {
-        const pct = 93 - (i / pasosHorizontales) * 86;
-        puntos.push({ left: `${pct.toFixed(2)}%`, top: "calc(100vh - 11px)" });
+    // 3. Borde inferior (evitando carrito abajo-izquierda y WhatsApp abajo-derecha)
+    for (let i = pasosHorizontales; i >= 0; i--) {
+        const pct = 12 + (i / pasosHorizontales) * 76;
+        const rot = i % 2 === 0 ? 168 : 192;
+        puntos.push({
+            left: `${pct.toFixed(2)}%`,
+            top: "calc(100vh - 22px)",
+            vertical: false,
+            rot: rot
+        });
     }
 
-    // 4. Borde izquierdo (de abajo hacia arriba)
+    // 4. Borde izquierdo (subiendo hacia arriba)
     for (let i = pasosVerticales; i >= 1; i--) {
-        const pct = 4 + (i / pasosVerticales) * 90;
-        puntos.push({ left: "3px", top: `${pct.toFixed(2)}vh` });
+        const pct = 6 + (i / pasosVerticales) * 84;
+        const rot = i % 2 === 0 ? 170 : 190;
+        puntos.push({
+            left: "2px",
+            top: `${pct.toFixed(2)}vh`,
+            vertical: true,
+            rot: rot
+        });
     }
 
     const total = puntos.length;
     puntos.forEach((pt, idx) => {
-        const foco = document.createElement("span");
-        foco.className = `foco-gusanito ${colores[idx % colores.length]}`;
+        const tono = paleta[idx % paleta.length];
+        const foco = document.createElement("div");
+        foco.className = `lamparita-gusanito ${tono.clase}${pt.vertical ? " lamparita-v" : ""}`;
         foco.setAttribute("aria-hidden", "true");
         foco.style.left = pt.left;
         foco.style.top = pt.top;
-        // Desfase negativo para que el pulso de luz avance como un gusanito alrededor de toda la pantalla
+        foco.style.transform = `rotate(${pt.rot}deg)`;
+
         const delay = -((idx / total) * duracionCiclo).toFixed(2);
         foco.style.animationDelay = `${delay}s`;
+
+        foco.innerHTML = pt.vertical
+            ? `
+                <svg viewBox="0 0 24 14" fill="none">
+                    <path d="M1 7 H6" stroke="#222" stroke-width="1.6" stroke-linecap="round" />
+                    <rect x="6" y="4.5" width="4" height="5" rx="1" fill="#333" stroke="#1f1f1f" stroke-width="1" />
+                    <path d="M10 4.5 C15 3.5, 22 4.5, 22 7 C22 9.5, 15 10.5, 10 9.5 Z" fill="${tono.color}" stroke="#1f1f1f" stroke-width="1.1" />
+                </svg>
+            `
+            : `
+                <svg viewBox="0 0 14 24" fill="none">
+                    <path d="M7 1 V6" stroke="#222" stroke-width="1.6" stroke-linecap="round" />
+                    <rect x="4.5" y="6" width="5" height="4" rx="1" fill="#333" stroke="#1f1f1f" stroke-width="1" />
+                    <path d="M4.5 10 C3.5 15, 4.5 22, 7 22 C9.5 22, 10.5 15, 9.5 10 Z" fill="${tono.color}" stroke="#1f1f1f" stroke-width="1.1" />
+                </svg>
+            `;
+
         document.body.appendChild(foco);
     });
 });
-
-
