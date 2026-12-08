@@ -893,7 +893,7 @@ body {
         display: none;
     }
 }
-/* --- GUSANITO DE LUZ CON LAMPARITAS IRREGULARES Y ENCENDIDO/APAGADO --- */
+/* --- CABLE ENROSCADO CON LAMPARITAS HACIA ADENTRO (PC Y CELULAR) --- */
 .tira-gusanito-borde {
     position: fixed;
     pointer-events: none;
@@ -907,11 +907,11 @@ body {
 }
 
 .tira-gusanito-izquierda {
-    left: 0;
+    left: 2px;
 }
 
 .tira-gusanito-derecha {
-    right: 0;
+    right: 6px;
 }
 
 .tira-gusanito-horizontal {
@@ -979,7 +979,9 @@ body {
 
 @media (max-width: 768px) {
     .tira-gusanito-lateral {
-        display: none;
+        top: 96px;
+        bottom: 76px;
+        width: 24px;
     }
 
     .tira-gusanito-inferior {
