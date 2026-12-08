@@ -107,40 +107,40 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* --- BANNER ROTATIVO SUPERIOR --- */
+/* --- BANNER ROTATIVO SUPERIOR CON FADE --- */
 .banner-sorteo-container {
     width: 100%;
     position: relative;
     overflow: hidden;
-    background-color: transparent;
+    background-color: #fff5f7;
     z-index: 990;
     box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    aspect-ratio: 16 / 6; /* Mantiene proporción apaisada en celulares */
 }
 
 .banner-sorteo-img {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    height: auto;
-    display: none; 
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease-in-out;
     cursor: pointer;
 }
 
 .banner-sorteo-img.activa {
-    display: block; 
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
 }
 
 @media (min-width: 768px) {
     .banner-sorteo-container {
+        aspect-ratio: auto;
         height: 400px;
-        background-color: #fff5f7;
-    }
-    
-    .banner-sorteo-img {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
     }
 }
 
